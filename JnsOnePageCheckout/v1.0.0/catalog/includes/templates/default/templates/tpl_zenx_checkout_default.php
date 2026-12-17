@@ -435,11 +435,40 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                         && strpos($moduleTitle, '<img') === false) {
                         $moduleTitle = '<img src="zc_plugins/JnsOnePageCheckout/v1.0.0/catalog/includes/templates/default/images/house-credit-badge.svg" alt="House Credit"> ' . $moduleTitle;
                     }
+                    // Logo-only display: when a module title carries a logo
+                    // image, show just the logo(s) and drop the text beside
+                    // it. The method name stays available to assistive tech
+                    // (and as a tooltip) via aria-label/title. Methods
+                    // without a logo keep their text title unchanged.
+                    $methodName = html_entity_decode(strip_tags($moduleTitle), ENT_QUOTES, 'UTF-8');
+                    $methodName = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $methodName));
+                    if (preg_match_all('/<img\b[^>]*>/i', $moduleTitle, $logoMatches)) {
+                        $logoAlts = [];
+                        foreach ($logoMatches[0] as $logoTag) {
+                            if (preg_match('/\balt\s*=\s*(["\'])(.*?)\1/i', $logoTag, $altMatch)) {
+                                $alt = trim(html_entity_decode($altMatch[2], ENT_QUOTES, 'UTF-8'));
+                                if ($alt !== '' && stripos($methodName, $alt) === false) {
+                                    $logoAlts[] = $alt;
+                                }
+                            }
+                        }
+                        if ($logoAlts !== []) {
+                            $methodName = $methodName === ''
+                                ? implode(', ', $logoAlts)
+                                : trim($methodName . ' (' . implode(', ', $logoAlts) . ')');
+                        }
+                        $moduleTitle = implode(' ', $logoMatches[0]);
+                    }
+                    if ($methodName === '') {
+                        $methodName = ucwords(str_replace(['_', '-'], ' ', $paymentId));
+                    }
                     echo '<div class="zenx-opc-payment-method">';
                     if (count($paymentSelection) > 1 && empty($selection['noradio'])) {
-                        echo '<label class="zenx-opc-method" for="' . $e($inputId) . '">'
+                        echo '<label class="zenx-opc-method" for="' . $e($inputId) . '"'
+                            . ' title="' . $e($methodName) . '">'
                             . '<input type="radio" name="payment" id="' . $e($inputId) . '"'
                             . ' value="' . $e($paymentId) . '"'
+                            . ' aria-label="' . $e($methodName) . '"'
                             . ($paymentId === $opc['selected_payment'] ? ' checked' : '')
                             . ' data-zenx-opc-payment>'
                             // Module titles may contain markup (icons), as in core.
@@ -447,7 +476,8 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                             . '</label>';
                     } else {
                         echo '<input type="hidden" name="payment" value="' . $e($paymentId) . '">'
-                            . '<div class="zenx-opc-method zenx-opc-method-static">'
+                            . '<div class="zenx-opc-method zenx-opc-method-static"'
+                            . ' title="' . $e($methodName) . '" aria-label="' . $e($methodName) . '">'
                             . '<span class="zenx-opc-method-title">' . $moduleTitle . '</span>'
                             . '</div>';
                     }
