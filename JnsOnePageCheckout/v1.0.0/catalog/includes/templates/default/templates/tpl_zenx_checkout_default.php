@@ -3,8 +3,9 @@
  * zenX One Page Checkout - template
  *
  * Renders either:
- *  - the one-page form (cart, addresses, shipping, payment, coupon,
- *    totals) with inline JS for AJAX quote/totals/cart refreshes, or
+ *  - the one-page form in two columns (left: contact, addresses,
+ *    comments, coupon; right: shipping, payment, summary/totals)
+ *    with inline JS for AJAX quote/totals/cart refreshes, or
  *  - the confirmation form after a validated place-order POST, which
  *    posts the payment module's process_button() output to core
  *    checkout_process (auto-submitting when the module provides no
@@ -234,7 +235,7 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
     );
     ?>
     <div class="zenx-opc-layout">
-        <div class="zenx-opc-main">
+        <div class="zenx-opc-col zenx-opc-col-left">
 
             <fieldset class="zenx-opc-card">
                 <legend><?php echo $e($t('ZENX_OPC_CONTACT', 'Contact information')); ?></legend>
@@ -275,17 +276,6 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                 <?php $renderAddressFields('ship', $opc['ship'], $opc['ship_zones'], $opc['countries']); ?>
             </fieldset>
 
-            <fieldset class="zenx-opc-card">
-                <legend><?php echo $e($t('ZENX_OPC_HEADING_SHIPPING_METHOD', 'Shipping method')); ?></legend>
-                <div id="zenx-opc-shipping">
-                    <?php echo $state['shipping_html']; ?>
-                </div>
-                <noscript>
-                    <button type="submit" name="action" value="quote" class="zenx-opc-button zenx-opc-button-secondary">
-                        <?php echo $e($t('ZENX_OPC_UPDATE_SHIPPING', 'Update shipping options')); ?>
-                    </button>
-                </noscript>
-            </fieldset>
             <?php } ?>
 
             <fieldset class="zenx-opc-card">
@@ -315,6 +305,105 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                     <?php $renderAddressFields('bill', $opc['bill'], $opc['bill_zones'], $opc['countries']); ?>
                 </div>
             </fieldset>
+
+            <fieldset class="zenx-opc-card">
+                <legend><?php echo $e($t('ZENX_OPC_HEADING_COMMENTS', 'Order comments (optional)')); ?></legend>
+                <label class="zenx-opc-visually-hidden" for="zenx-opc-comments">
+                    <?php echo $e($t('ZENX_OPC_HEADING_COMMENTS', 'Order comments (optional)')); ?>
+                </label>
+                <textarea id="zenx-opc-comments" name="comments" rows="3"><?php echo $e($opc['comments']); ?></textarea>
+                <?php
+                // Observer-injected extra fields (e.g. store-specific
+                // acknowledgments), validated via
+                // NOTIFY_ZENX_OPC_BEFORE_PLACE_ORDER.
+                global $zco_notifier;
+                $zenxOpcExtraFields = '';
+                if (isset($zco_notifier) && is_object($zco_notifier)) {
+                    $zco_notifier->notify('NOTIFY_ZENX_OPC_EXTRA_FIELDS', null, $zenxOpcExtraFields);
+                }
+                echo $zenxOpcExtraFields;
+                // Store acknowledgment integration: if the store provides
+                // a vapor-barrier (Visqueen) opt-out helper, require its
+                // checkbox here so checkout_process never bounces the order.
+                if (function_exists('visqueen_optout_needed') && visqueen_optout_needed()) {
+                    echo '<label class="zenx-opc-checkbox zenx-opc-visqueen">'
+                        . '<input type="checkbox" name="visqueen_ack" value="1" id="zenx-opc-visqueen-ack">'
+                        . '<span>' . $e(defined('TEXT_VISQUEEN_ACK_CONFIRM')
+                            ? TEXT_VISQUEEN_ACK_CONFIRM
+                            : 'I understand click-lock flooring over concrete needs a 6-mil vapor barrier, and I am choosing to proceed without one.')
+                        . '</span></label>';
+                }
+                ?>
+                <?php if (!empty($opc['require_terms'])) { ?>
+                <label class="zenx-opc-checkbox zenx-opc-terms">
+                    <input type="checkbox" name="conditions" value="1" id="zenx-opc-conditions">
+                    <span>
+                        <?php echo $e($t('ZENX_OPC_TERMS', 'I have read and agree to the')); ?>
+                        <?php if (defined('FILENAME_CONDITIONS')) { ?>
+                        <a href="<?php echo $e(zen_href_link(FILENAME_CONDITIONS)); ?>" target="_blank" rel="noopener">
+                            <?php echo $e($t('ZENX_OPC_TERMS_LINK', 'terms and conditions')); ?>
+                        </a>
+                        <?php } else { ?>
+                        <?php echo $e($t('ZENX_OPC_TERMS_LINK', 'terms and conditions')); ?>
+                        <?php } ?>
+                    </span>
+                </label>
+                <?php } ?>
+            </fieldset>
+
+            <?php if (!empty($state['coupon_enabled'])) { ?>
+            <fieldset class="zenx-opc-card zenx-opc-coupon-card">
+                <legend><?php echo $e($t('ZENX_OPC_HEADING_COUPON', 'Discount coupon')); ?></legend>
+            <div class="zenx-opc-coupon">
+                <?php if ($state['coupon_code'] !== '') { ?>
+                <p class="zenx-opc-coupon-applied">
+                    <?php echo $e($t('ZENX_OPC_COUPON_APPLIED_LABEL', 'Applied coupon:')); ?>
+                    <strong><?php echo $e($state['coupon_code']); ?></strong>
+                    <button type="submit" name="action" value="quote"
+                            class="zenx-opc-button zenx-opc-button-small"
+                            data-zenx-opc-remove-coupon
+                            formaction="<?php echo $e(zen_href_link(
+                                FILENAME_ZENX_CHECKOUT,
+                                'action=quote&remove_coupon=1',
+                                'SSL'
+                            )); ?>">
+                        <?php echo $e($t('ZENX_OPC_COUPON_REMOVE', 'Remove')); ?>
+                    </button>
+                </p>
+                <?php } ?>
+                <div class="zenx-opc-coupon-row">
+                    <label class="zenx-opc-visually-hidden" for="zenx-opc-coupon-code">
+                        <?php echo $e($t('ZENX_OPC_COUPON_CODE', 'Coupon code')); ?>
+                    </label>
+                    <input type="text" id="zenx-opc-coupon-code" name="dc_redeem_code" value=""
+                           autocomplete="off"
+                           placeholder="<?php echo $e($t('ZENX_OPC_COUPON_PLACEHOLDER', 'Enter coupon code')); ?>">
+                    <button type="submit" name="action" value="quote"
+                            class="zenx-opc-button zenx-opc-button-secondary"
+                            data-zenx-opc-apply-coupon>
+                        <?php echo $e($t('ZENX_OPC_COUPON_APPLY', 'Apply')); ?>
+                    </button>
+                </div>
+            </div>
+            </fieldset>
+            <?php } ?>
+        </div>
+
+        <div class="zenx-opc-col zenx-opc-col-right">
+
+            <?php if (empty($opc['virtual'])) { ?>
+            <fieldset class="zenx-opc-card">
+                <legend><?php echo $e($t('ZENX_OPC_HEADING_SHIPPING_METHOD', 'Shipping method')); ?></legend>
+                <div id="zenx-opc-shipping">
+                    <?php echo $state['shipping_html']; ?>
+                </div>
+                <noscript>
+                    <button type="submit" name="action" value="quote" class="zenx-opc-button zenx-opc-button-secondary">
+                        <?php echo $e($t('ZENX_OPC_UPDATE_SHIPPING', 'Update shipping options')); ?>
+                    </button>
+                </noscript>
+            </fieldset>
+            <?php } ?>
 
             <fieldset class="zenx-opc-card" id="zenx-opc-payment-card">
                 <legend><?php echo $e($t('ZENX_OPC_HEADING_PAYMENT_METHOD', 'Payment method')); ?></legend>
@@ -377,41 +466,6 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                 ?>
                 </div>
 
-                <?php if (!empty($state['coupon_enabled'])) { ?>
-                <div class="zenx-opc-coupon">
-                    <h3><?php echo $e($t('ZENX_OPC_HEADING_COUPON', 'Discount coupon')); ?></h3>
-                    <?php if ($state['coupon_code'] !== '') { ?>
-                    <p class="zenx-opc-coupon-applied">
-                        <?php echo $e($t('ZENX_OPC_COUPON_APPLIED_LABEL', 'Applied coupon:')); ?>
-                        <strong><?php echo $e($state['coupon_code']); ?></strong>
-                        <button type="submit" name="action" value="quote"
-                                class="zenx-opc-button zenx-opc-button-small"
-                                data-zenx-opc-remove-coupon
-                                formaction="<?php echo $e(zen_href_link(
-                                    FILENAME_ZENX_CHECKOUT,
-                                    'action=quote&remove_coupon=1',
-                                    'SSL'
-                                )); ?>">
-                            <?php echo $e($t('ZENX_OPC_COUPON_REMOVE', 'Remove')); ?>
-                        </button>
-                    </p>
-                    <?php } ?>
-                    <div class="zenx-opc-coupon-row">
-                        <label class="zenx-opc-visually-hidden" for="zenx-opc-coupon-code">
-                            <?php echo $e($t('ZENX_OPC_COUPON_CODE', 'Coupon code')); ?>
-                        </label>
-                        <input type="text" id="zenx-opc-coupon-code" name="dc_redeem_code" value=""
-                               autocomplete="off"
-                               placeholder="<?php echo $e($t('ZENX_OPC_COUPON_PLACEHOLDER', 'Enter coupon code')); ?>">
-                        <button type="submit" name="action" value="quote"
-                                class="zenx-opc-button zenx-opc-button-secondary"
-                                data-zenx-opc-apply-coupon>
-                            <?php echo $e($t('ZENX_OPC_COUPON_APPLY', 'Apply')); ?>
-                        </button>
-                    </div>
-                </div>
-                <?php } ?>
-
                 <?php foreach ($state['credit_selection'] as $selection) { ?>
                 <div class="zenx-opc-credit-selection">
                     <h3><?php echo (string)($selection['module'] ?? ''); ?></h3>
@@ -434,52 +488,6 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                 </div>
                 <?php } ?>
             </fieldset>
-
-            <fieldset class="zenx-opc-card">
-                <legend><?php echo $e($t('ZENX_OPC_HEADING_COMMENTS', 'Order comments (optional)')); ?></legend>
-                <label class="zenx-opc-visually-hidden" for="zenx-opc-comments">
-                    <?php echo $e($t('ZENX_OPC_HEADING_COMMENTS', 'Order comments (optional)')); ?>
-                </label>
-                <textarea id="zenx-opc-comments" name="comments" rows="3"><?php echo $e($opc['comments']); ?></textarea>
-                <?php
-                // Observer-injected extra fields (e.g. store-specific
-                // acknowledgments), validated via
-                // NOTIFY_ZENX_OPC_BEFORE_PLACE_ORDER.
-                global $zco_notifier;
-                $zenxOpcExtraFields = '';
-                if (isset($zco_notifier) && is_object($zco_notifier)) {
-                    $zco_notifier->notify('NOTIFY_ZENX_OPC_EXTRA_FIELDS', null, $zenxOpcExtraFields);
-                }
-                echo $zenxOpcExtraFields;
-                // Store acknowledgment integration: if the store provides
-                // a vapor-barrier (Visqueen) opt-out helper, require its
-                // checkbox here so checkout_process never bounces the order.
-                if (function_exists('visqueen_optout_needed') && visqueen_optout_needed()) {
-                    echo '<label class="zenx-opc-checkbox zenx-opc-visqueen">'
-                        . '<input type="checkbox" name="visqueen_ack" value="1" id="zenx-opc-visqueen-ack">'
-                        . '<span>' . $e(defined('TEXT_VISQUEEN_ACK_CONFIRM')
-                            ? TEXT_VISQUEEN_ACK_CONFIRM
-                            : 'I understand click-lock flooring over concrete needs a 6-mil vapor barrier, and I am choosing to proceed without one.')
-                        . '</span></label>';
-                }
-                ?>
-                <?php if (!empty($opc['require_terms'])) { ?>
-                <label class="zenx-opc-checkbox zenx-opc-terms">
-                    <input type="checkbox" name="conditions" value="1" id="zenx-opc-conditions">
-                    <span>
-                        <?php echo $e($t('ZENX_OPC_TERMS', 'I have read and agree to the')); ?>
-                        <?php if (defined('FILENAME_CONDITIONS')) { ?>
-                        <a href="<?php echo $e(zen_href_link(FILENAME_CONDITIONS)); ?>" target="_blank" rel="noopener">
-                            <?php echo $e($t('ZENX_OPC_TERMS_LINK', 'terms and conditions')); ?>
-                        </a>
-                        <?php } else { ?>
-                        <?php echo $e($t('ZENX_OPC_TERMS_LINK', 'terms and conditions')); ?>
-                        <?php } ?>
-                    </span>
-                </label>
-                <?php } ?>
-            </fieldset>
-        </div>
 
         <aside class="zenx-opc-summary">
             <section class="zenx-opc-card">
@@ -511,6 +519,7 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                 </p>
             </section>
         </aside>
+        </div>
     </div>
     </form>
 

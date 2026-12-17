@@ -17,7 +17,7 @@
     --zenx-opc-notice-border: #7aa7d9;
     box-sizing: border-box;
     color: #1c2733;
-    max-width: 1180px;
+    max-width: 1240px;
     margin: 0 auto;
     padding: 16px;
 }
@@ -49,22 +49,23 @@
     margin: 16px 0 8px;
 }
 
+/* Split screen: left = contact/addresses/comments/coupon,
+   right = shipping/payment/order summary. Stacks on mobile. */
 .zenx-opc-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 380px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 20px;
     align-items: start;
 }
 
-.zenx-opc-main {
+.zenx-opc-col {
     display: grid;
     gap: 16px;
+    align-content: start;
     min-width: 0;
 }
 
 .zenx-opc-summary {
-    position: sticky;
-    top: 16px;
     min-width: 0;
 }
 
@@ -72,6 +73,7 @@
     background: var(--zenx-opc-surface);
     border: 1px solid var(--zenx-opc-border);
     border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(23, 54, 93, 0.08);
     margin: 0;
     padding: 18px;
     min-width: 0;
@@ -456,10 +458,6 @@ fieldset.zenx-opc-card {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .zenx-opc-summary {
-        position: static;
-        order: 2;
-    }
 
     .zenx-opc-confirm-addresses {
         grid-template-columns: minmax(0, 1fr);

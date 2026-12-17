@@ -9,8 +9,10 @@ store's already-installed shipping, payment and order-total modules.
 
 ## Features
 
-- Single checkout page: cart, billing/shipping address, shipping method,
-  payment method, coupon, order comments, totals, place order.
+- Single checkout page in a split-screen layout — left: contact,
+  billing/shipping address, order comments, discount coupon; right:
+  shipping method, payment method, cart/order summary, totals,
+  place order. Stacks to one column on mobile.
 - Optional **guest checkout** (no account required).
 - Optional **terms acceptance** checkbox that must be ticked before the
   order can be placed.
