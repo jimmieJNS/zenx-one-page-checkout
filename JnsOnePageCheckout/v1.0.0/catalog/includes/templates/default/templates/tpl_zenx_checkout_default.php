@@ -11,7 +11,7 @@
  *    checkout_process (auto-submitting when the module provides no
  *    button/fields of its own).
  *
- * No external assets; styling is stylesheet_zenx_checkout.css.
+ * No external assets; styling is zenx_checkout.css (per-page sheet, auto-loaded by the CSS loader).
  *
  * @copyright Copyright 2026 zenX
  * @license http://www.zen-cart.com/license/2_0.txt GNU Public License V2.0
