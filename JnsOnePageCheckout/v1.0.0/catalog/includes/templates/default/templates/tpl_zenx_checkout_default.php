@@ -425,6 +425,16 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                 foreach ($paymentSelection as $selection) {
                     $paymentId = (string)($selection['id'] ?? '');
                     $inputId = 'zenx-opc-pmt-' . preg_replace('/[^A-Za-z0-9_-]/', '-', $paymentId);
+                    $moduleTitle = (string)($selection['module'] ?? $paymentId);
+                    if ($paymentId === 'authorizenet_accept' && strpos($moduleTitle, '<img') === false
+                        && defined('DIR_WS_TEMPLATE') && defined('DIR_FS_CATALOG')
+                        && is_file(DIR_FS_CATALOG . DIR_WS_TEMPLATE . 'images/icons/authorizenet-logo.png')) {
+                        $moduleTitle .= ' <img src="' . DIR_WS_TEMPLATE . 'images/icons/authorizenet-logo.png" alt="Authorize.Net">';
+                    }
+                    if (($paymentId === 'jns_house_credit' || $paymentId === 'jnshousecredit')
+                        && strpos($moduleTitle, '<img') === false) {
+                        $moduleTitle = '<img src="zc_plugins/JnsOnePageCheckout/v1.0.0/catalog/includes/templates/default/images/house-credit-badge.svg" alt="House Credit"> ' . $moduleTitle;
+                    }
                     echo '<div class="zenx-opc-payment-method">';
                     if (count($paymentSelection) > 1 && empty($selection['noradio'])) {
                         echo '<label class="zenx-opc-method" for="' . $e($inputId) . '">'
@@ -433,12 +443,12 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                             . ($paymentId === $opc['selected_payment'] ? ' checked' : '')
                             . ' data-zenx-opc-payment>'
                             // Module titles may contain markup (icons), as in core.
-                            . '<span class="zenx-opc-method-title">' . (string)($selection['module'] ?? $paymentId) . '</span>'
+                            . '<span class="zenx-opc-method-title">' . $moduleTitle . '</span>'
                             . '</label>';
                     } else {
                         echo '<input type="hidden" name="payment" value="' . $e($paymentId) . '">'
                             . '<div class="zenx-opc-method zenx-opc-method-static">'
-                            . '<span class="zenx-opc-method-title">' . (string)($selection['module'] ?? $paymentId) . '</span>'
+                            . '<span class="zenx-opc-method-title">' . $moduleTitle . '</span>'
                             . '</div>';
                     }
                     if (!empty($selection['text'])) {

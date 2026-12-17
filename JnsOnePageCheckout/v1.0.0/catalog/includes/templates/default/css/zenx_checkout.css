@@ -503,3 +503,12 @@ fieldset.zenx-opc-card {
 
 /* Freight picker hidden while a pickup-only method is selected. */
 .zenx-opc-shipping-html-input[hidden] { display: none !important; }
+
+/* Payment method logos: consistent small height (PayPal/Zelle/Authorize.Net/House Credit). */
+.zenx-opc-method-title img,
+.zenx-opc-payment-text img {
+    max-height: 28px;
+    width: auto;
+    max-width: 170px;
+    vertical-align: middle;
+}
