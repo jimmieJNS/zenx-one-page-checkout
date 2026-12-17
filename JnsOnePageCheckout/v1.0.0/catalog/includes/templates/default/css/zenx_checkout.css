@@ -517,3 +517,12 @@ fieldset.zenx-opc-card {
     max-width: 170px;
     vertical-align: middle;
 }
+
+/* Small muted service-fee note under a payment method logo. */
+.zenx-opc-payment-fee-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--zenx-opc-muted);
+}

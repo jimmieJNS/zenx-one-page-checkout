@@ -85,6 +85,7 @@ $define = [
 
     // Payment
     'ZENX_OPC_PAYMENT_SELECT' => 'Please select a payment method.',
+    'ZENX_OPC_PAYMENT_SERVICE_FEE' => '%s service fee',
     'ZENX_OPC_PAYMENT_NONE_AVAILABLE' => 'No payment methods are available for this order. Please contact us for help completing your order.',
     'ZENX_OPC_PAYMENT_BILLING_SAME' => 'Billing address is the same as my shipping address',
 

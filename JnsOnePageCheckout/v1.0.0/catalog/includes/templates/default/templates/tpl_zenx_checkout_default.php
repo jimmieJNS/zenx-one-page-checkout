@@ -422,6 +422,34 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                         . $e($t('ZENX_OPC_PAYMENT_NONE_AVAILABLE', 'No payment methods are available. Please contact the store.'))
                         . '</p>';
                 }
+                // Small service-fee note under payment methods that carry
+                // a fee, read live from the ot_paymentmodulefee order-total
+                // config (module list + matching fee list) so only methods
+                // with a real configured fee are labeled, at the exact
+                // configured rate. No config / fee disabled = no notes.
+                $paymentFeeNotes = [];
+                if (defined('MODULE_ORDER_TOTAL_PAYMENTMODULEFEE_STATUS')
+                    && MODULE_ORDER_TOTAL_PAYMENTMODULEFEE_STATUS === 'true'
+                    && defined('MODULE_ORDER_TOTAL_PAYMENTMODULEFEE_FEE_ALLOW')
+                    && MODULE_ORDER_TOTAL_PAYMENTMODULEFEE_FEE_ALLOW === 'true'
+                    && defined('MODULE_ORDER_TOTAL_PAYMENTMODULEFEE_PAYMENT_MODULES')
+                    && defined('MODULE_ORDER_TOTAL_PAYMENTMODULEFEE_FEE')) {
+                    $feeModules = array_map('trim', explode(',', MODULE_ORDER_TOTAL_PAYMENTMODULEFEE_PAYMENT_MODULES));
+                    $feeValues = array_map('trim', explode(',', MODULE_ORDER_TOTAL_PAYMENTMODULEFEE_FEE));
+                    foreach ($feeModules as $feeIndex => $feeModule) {
+                        $feeValue = $feeValues[$feeIndex] ?? '';
+                        if ($feeModule === '' || $feeValue === '' || (float)$feeValue <= 0) {
+                            continue;
+                        }
+                        $feeText = substr($feeValue, -1) === '%'
+                            ? '+' . $feeValue
+                            : '+$' . number_format((float)$feeValue, 2);
+                        $paymentFeeNotes[$feeModule] = sprintf(
+                            $t('ZENX_OPC_PAYMENT_SERVICE_FEE', '%s service fee'),
+                            $feeText
+                        );
+                    }
+                }
                 foreach ($paymentSelection as $selection) {
                     $paymentId = (string)($selection['id'] ?? '');
                     $inputId = 'zenx-opc-pmt-' . preg_replace('/[^A-Za-z0-9_-]/', '-', $paymentId);
@@ -462,6 +490,7 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                     if ($methodName === '') {
                         $methodName = ucwords(str_replace(['_', '-'], ' ', $paymentId));
                     }
+                    $feeNote = $paymentFeeNotes[$paymentId] ?? '';
                     echo '<div class="zenx-opc-payment-method">';
                     if (count($paymentSelection) > 1 && empty($selection['noradio'])) {
                         echo '<label class="zenx-opc-method" for="' . $e($inputId) . '"'
@@ -472,13 +501,17 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                             . ($paymentId === $opc['selected_payment'] ? ' checked' : '')
                             . ' data-zenx-opc-payment>'
                             // Module titles may contain markup (icons), as in core.
-                            . '<span class="zenx-opc-method-title">' . $moduleTitle . '</span>'
+                            . '<span class="zenx-opc-method-title">' . $moduleTitle
+                            . ($feeNote !== '' ? '<span class="zenx-opc-payment-fee-note">' . $e($feeNote) . '</span>' : '')
+                            . '</span>'
                             . '</label>';
                     } else {
                         echo '<input type="hidden" name="payment" value="' . $e($paymentId) . '">'
                             . '<div class="zenx-opc-method zenx-opc-method-static"'
                             . ' title="' . $e($methodName) . '" aria-label="' . $e($methodName) . '">'
-                            . '<span class="zenx-opc-method-title">' . $moduleTitle . '</span>'
+                            . '<span class="zenx-opc-method-title">' . $moduleTitle
+                            . ($feeNote !== '' ? '<span class="zenx-opc-payment-fee-note">' . $e($feeNote) . '</span>' : '')
+                            . '</span>'
                             . '</div>';
                     }
                     if (!empty($selection['text'])) {
