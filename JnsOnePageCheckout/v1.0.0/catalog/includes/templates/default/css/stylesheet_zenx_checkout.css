@@ -502,3 +502,6 @@ fieldset.zenx-opc-card {
         margin-left: 0;
     }
 }
+
+/* Freight picker hidden while a pickup-only method is selected. */
+.zenx-opc-shipping-html-input[hidden] { display: none !important; }

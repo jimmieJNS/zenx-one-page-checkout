@@ -582,6 +582,26 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
             return changed;
         }
 
+        // Freight delivery-location picker: show only when the chosen
+        // method is not pickup-only. Pickup selected = no freight
+        // picker; freight selected = picker shows (its own controls
+        // re-quote). Scripts inside AJAX fragments never run, so this
+        // sync lives here and runs on load, on selection change, and
+        // after every AJAX refresh.
+        function syncFreightPicker() {
+            var sel = form.querySelector('input[name="shipping"]:checked');
+            var hide = false;
+            if (sel) {
+                var lab = sel.closest('label');
+                var t = lab ? lab.textContent : '';
+                hide = /pickup/i.test(sel.value || '')
+                    || (/pickup/i.test(t) && !/freight/i.test(t));
+            }
+            form.querySelectorAll('[data-zenx-opc-freight-picker]').forEach(function (box) {
+                box.hidden = hide;
+            });
+        }
+
         function applyResponse(data) {
             if (data.cart_empty) {
                 window.location.href = <?php echo json_encode(
@@ -613,6 +633,7 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
             if (placeOrder && typeof data.has_shipping_methods === 'boolean') {
                 placeOrder.disabled = !data.has_shipping_methods && !<?php echo !empty($opc['virtual']) ? 'true' : 'false'; ?>;
             }
+            syncFreightPicker();
             saveForm();
         }
 
@@ -665,6 +686,7 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                     scheduleQuote();
                 }
             } else if (el.matches('[data-zenx-opc-shipping]')) {
+                syncFreightPicker();
                 saveForm();
                 post('totals');
             } else if (el.matches('[data-zenx-opc-payment]')) {
@@ -783,6 +805,8 @@ $t = static fn(string $constant, string $fallback): string => JnsOnePageCheckout
                 if (stateInput) { stateInput.disabled = hasZones; }
             }).catch(function () {});
         }
+
+        syncFreightPicker();
 
         // Restore typed details after a reload (e.g. freight picker) and
         // re-quote if anything differed from the server-rendered values.

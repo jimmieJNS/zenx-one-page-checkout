@@ -1466,6 +1466,22 @@ class JnsOnePageCheckout
         }
         $quotes = $quoteResult['quotes'] ?? [];
         $selectedId = $quoteResult['selected']['id'] ?? '';
+        // A freight delivery-location picker (module html_input) only
+        // applies when a freight method is chosen: with a pickup-only
+        // method selected it starts hidden, and the template JS keeps
+        // it in sync as the selection changes. One or the other.
+        $selectedTitle = '';
+        foreach ($quotes as $quote) {
+            foreach (($quote['methods'] ?? []) as $method) {
+                if (((string)($quote['id'] ?? '') . '_' . (string)($method['id'] ?? '')) === $selectedId) {
+                    $selectedTitle = (string)($method['title'] ?? '');
+                }
+            }
+        }
+        $pickupOnlySelected = $selectedId !== ''
+            && (preg_match('/pickup/i', $selectedId) === 1
+                || (preg_match('/pickup/i', $selectedTitle) === 1
+                    && preg_match('/freight/i', $selectedTitle) !== 1));
         $html = '';
         $renderedMethods = 0;
 
@@ -1491,7 +1507,15 @@ class JnsOnePageCheckout
             if (!empty($quote['html_input'])) {
                 // Trusted installed-module markup (e.g. freight
                 // delivery-location picker), as core templates output it.
-                $html .= '<div class="zenx-opc-shipping-html-input">' . $quote['html_input'] . '</div>';
+                // The freight picker starts hidden when a pickup-only
+                // method is selected; template JS syncs on change and
+                // after AJAX refreshes (scripts inside AJAX fragments
+                // do not run, so the module's own inline sync cannot).
+                $isFreightPicker = str_contains((string)$quote['html_input'], 'jns-freight-location');
+                $html .= '<div class="zenx-opc-shipping-html-input"'
+                    . ($isFreightPicker ? ' data-zenx-opc-freight-picker' : '')
+                    . ($isFreightPicker && $pickupOnlySelected ? ' hidden' : '')
+                    . '>' . $quote['html_input'] . '</div>';
             }
             foreach ($methods as $method) {
                 if (!isset($method['id'], $method['title'], $method['cost'])) {
