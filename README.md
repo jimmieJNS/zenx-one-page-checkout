@@ -1,7 +1,7 @@
-# zenX One Page Checkout v1.0.0
+# zenX One Page Checkout v1.0.12
 
 One-page checkout for Zen Cart 2.2.x (2.2.0–2.2.2), managed in admin at
-**Tools > zenX One Page Checkout**.
+**Configuration > zenX One Page Checkout**.
 
 Cart review, addresses, shipping, payment, order totals and place-order
 on a single page — `index.php?main_page=zenx_checkout` — using the
@@ -23,14 +23,14 @@ store's already-installed shipping, payment and order-total modules.
   configuration key, e.g. Lat9's One-Page Checkout) and warns on the
   settings page if both are enabled at once.
 - Encapsulated plugin, no core edits. Settings live in a hidden
-  configuration group and are edited only on Tools > zenX One Page
+  configuration group and are edited only on Configuration > zenX One Page
   Checkout.
 
 ## Install
 
-1. Copy `JnsOnePageCheckout` into `zc_plugins/`.
+1. Copy `ZenxOnePageCheckout` into `zc_plugins/`.
 2. Admin > Modules > Plugin Manager > install **zenX One Page Checkout**.
-3. Go to **Tools > zenX One Page Checkout**, enable it, and test with the
+3. Go to **Configuration > zenX One Page Checkout**, enable it, and test with the
    test URL shown there before pointing shoppers at it.
 
 See `INSTRUCTIONS.md` for testing, switching over from another one-page
@@ -43,10 +43,31 @@ checkout, rollback, and uninstall.
 | `ZENX_OPC_ENABLED` | `false` | One page checkout page is available |
 | `ZENX_OPC_ALLOW_GUEST` | `false` | Shoppers may check out without an account |
 | `ZENX_OPC_REQUIRE_TERMS` | `false` | Terms checkbox must be ticked to place an order |
+| `ZENX_OPC_ENABLE_SHIPPING_BILLING` | `true` | Same-as-shipping billing tick-box |
+| `ZENX_OPC_GUEST_EMAIL_CONFIRMATION` | `true` | Guests re-enter email; must match |
+| `ZENX_OPC_ENABLE_REGISTERED_ACCOUNTS` | `false` | Create Account option for guests |
+| `ZENX_OPC_CONFIRMATION_REQUIRED` | `eway_rapid,stripepay,gps` | Payment codes that always stop on confirmation |
+| `ZENX_OPC_PAYMENT_METHODS_THAT_SUBMIT` | `square_webPay` | Payment codes whose JS submits; never auto-submitted |
+| `ZENX_OPC_PAYMENTS_DISALLOWED_FOR_GUEST` | `cod` | Payment codes hidden/rejected for guests |
+| `ZENX_OPC_ORDER_TOTALS_DISALLOWED_FOR_GUEST` | `ot_gv,ot_sc` | Credit order-total codes hidden/rejected for guests |
+| `ZENX_OPC_SHIPPING_TIMEOUT` | `30000` | AJAX refresh timeout in ms (0 = none) |
+| `ZENX_OPC_LAYOUT` | `split` | `split`, `single` or `reversed` |
+| `ZENX_OPC_ENABLE_CUSTOMERS_LIST` | *(empty)* | Optional customer IDs allowed to use it |
+| `ZENX_OPC_DEBUG` | `false` | Debug log (no payment details) |
+| `ZENX_OPC_DEBUG_CUSTOMERS` | *(empty)* | Optional customer IDs debug applies to |
 
-Values are stored as the strings `true` / `false`, matching Zen Cart
-core convention.
+Boolean values are stored as the strings `true` / `false`, matching Zen
+Cart core convention. Credit-class selections (shipping insurance, store
+credit, gift vouchers) have no Apply button: checking a box or editing an
+amount refreshes totals automatically.
+
+## Upgrading from v1.0.3 or earlier (plugin renamed in v1.0.4)
+
+v1.0.4 ships under the new plugin folder `ZenxOnePageCheckout` (earlier releases used a different folder name). Upload `zc_plugins/ZenxOnePageCheckout/v1.0.4/`, then install it in Admin > Modules > Plugin Manager. The installer migrates the old registration automatically: the old plugin entry and admin page are removed, admin-profile access moves to the new zenX One Page Checkout page, and stored setting helpers are rewritten to the new names. Configuration keys, tables, settings and data are unchanged, so no setup is lost. The shopper-facing checkout page (`index.php?main_page=zenx_checkout`) and all `ZENX_OPC_*` settings are unchanged. After the new version shows as installed and enabled, delete the old plugin folder from `zc_plugins/`.
 
 ## License
 
 GPL-2.0. See `LICENSE`.
+
+
+Accepted zenX Quote checkouts keep their quoted fulfillment method in One Page Checkout: Store Pickup $0.00 for pickup, or Delivery at the quoted shipping amount; virtual/free-shipping shortcuts do not replace it.
