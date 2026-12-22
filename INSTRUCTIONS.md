@@ -6,7 +6,7 @@ For Zen Cart 2.2.0–2.2.2. Encapsulated plugin; no core files are edited.
 
 1. Back up your store files and database first (as with any plugin).
 2. Copy the `ZenxOnePageCheckout` folder into `zc_plugins/` so you have
-   `zc_plugins/ZenxOnePageCheckout/v1.0.12/manifest.php`.
+   `zc_plugins/ZenxOnePageCheckout/v1.0.14/manifest.php`.
 3. Admin > Modules > Plugin Manager > **zenX One Page Checkout** >
    Install.
 4. Go to **Configuration > zenX One Page Checkout**.

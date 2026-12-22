@@ -1700,7 +1700,7 @@ class ZenxOnePageCheckout
             }
             if (in_array($paymentId, ['zenx_house_credit', 'zenxhousecredit', 'jns_house_credit', 'jnshousecredit'], true)
                 && strpos($moduleTitle, '<img') === false) {
-                $moduleTitle = '<img src="zc_plugins/ZenxOnePageCheckout/v1.0.12/catalog/includes/templates/default/images/house-credit-badge.svg" alt="House Credit"> ' . $moduleTitle;
+                $moduleTitle = '<img src="zc_plugins/ZenxOnePageCheckout/v1.0.14/catalog/includes/templates/default/images/house-credit-badge.svg" alt="House Credit"> ' . $moduleTitle;
             }
             // Logo-only display: when a module title carries a logo
             // image, show just the logo(s) and drop the text beside
@@ -1790,8 +1790,11 @@ class ZenxOnePageCheckout
         if (!self::isGuestShopper()) {
             return;
         }
-        $disallowed = self::configList('ZENX_OPC_ORDER_TOTALS_DISALLOWED_FOR_GUEST', 'ot_gv,ot_sc');
-        if (in_array('ot_sc', $disallowed, true)) {
+        $disallowed = self::configList('ZENX_OPC_ORDER_TOTALS_DISALLOWED_FOR_GUEST', 'ot_gv,ot_sc,ot_zenx_store_credit');
+        // ot_sc (old third-party module) and ot_zenx_store_credit (zenX
+        // Store Credit & Rewards) post the same opt_credit/storecredit
+        // fields, so either code in the guest-disallowed list strips them.
+        if (in_array('ot_sc', $disallowed, true) || in_array('ot_zenx_store_credit', $disallowed, true)) {
             unset($_POST['opt_credit'], $_POST['storecredit']);
             unset($_SESSION['storecredit']);
         }
@@ -1819,7 +1822,7 @@ class ZenxOnePageCheckout
             return [];
         }
         $disallowed = self::isGuestShopper()
-            ? self::configList('ZENX_OPC_ORDER_TOTALS_DISALLOWED_FOR_GUEST', 'ot_gv,ot_sc')
+            ? self::configList('ZENX_OPC_ORDER_TOTALS_DISALLOWED_FOR_GUEST', 'ot_gv,ot_sc,ot_zenx_store_credit')
             : [];
         return array_values(array_filter($selection, static function ($item) use ($disallowed): bool {
             if (!is_array($item)) {

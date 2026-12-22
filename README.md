@@ -1,4 +1,4 @@
-# zenX One Page Checkout v1.0.12
+# zenX One Page Checkout v1.0.14
 
 One-page checkout for Zen Cart 2.2.x (2.2.0–2.2.2), managed in admin at
 **Configuration > zenX One Page Checkout**.
