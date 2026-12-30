@@ -1715,7 +1715,7 @@ class ZenxOnePageCheckout
             }
             if (in_array($paymentId, ['zenx_house_credit', 'zenxhousecredit', 'jns_house_credit', 'jnshousecredit'], true)
                 && strpos($moduleTitle, '<img') === false) {
-                $moduleTitle = '<img src="zc_plugins/ZenxOnePageCheckout/v1.0.15/catalog/includes/templates/default/images/house-credit-badge.svg" alt="House Credit"> ' . $moduleTitle;
+                $moduleTitle = '<img src="zc_plugins/ZenxOnePageCheckout/v1.0.16/catalog/includes/templates/default/images/house-credit-badge.svg" alt="House Credit"> ' . $moduleTitle;
             }
             // Logo-only display: when a module title carries a logo
             // image, show just the logo(s) and drop the text beside

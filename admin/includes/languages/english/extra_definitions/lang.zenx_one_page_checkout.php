@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 return [
     'BOX_CONFIGURATION_ZENX_ONE_PAGE_CHECKOUT' => 'zenX One Page Checkout',
     'HEADING_TITLE_ZENX_OPC' => 'zenX One Page Checkout',
