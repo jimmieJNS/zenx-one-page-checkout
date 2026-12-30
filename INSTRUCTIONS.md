@@ -1,12 +1,12 @@
 # zenX One Page Checkout — Instructions
 
-For Zen Cart 2.2.0–2.2.2. Encapsulated plugin; no core files are edited.
+For Zen Cart 2.0.0 through 2.2.3. Encapsulated plugin; no core files are edited.
 
 ## Install
 
 1. Back up your store files and database first (as with any plugin).
 2. Copy the `ZenxOnePageCheckout` folder into `zc_plugins/` so you have
-   `zc_plugins/ZenxOnePageCheckout/v1.0.14/manifest.php`.
+   `zc_plugins/ZenxOnePageCheckout/v1.0.15/manifest.php`.
 3. Admin > Modules > Plugin Manager > **zenX One Page Checkout** >
    Install.
 4. Go to **Configuration > zenX One Page Checkout**.
@@ -147,3 +147,7 @@ settings (if any) are added with their defaults.
 
 
 Accepted zenX Quote checkouts keep their quoted fulfillment method in One Page Checkout: Store Pickup $0.00 for pickup, or Delivery at the quoted shipping amount; virtual/free-shipping shortcuts do not replace it.
+
+## Compatibility and changelog
+
+- **v1.0.15 (2026-12-23):** Zen Cart **2.0.0 through 2.2.3**, PHP 8.0 or later (Zen Cart 2.2.x itself requires PHP 8.2+). Installer compatibility for Zen Cart 2.0.0/2.0.1 (ScriptedInstallHelpers arrived in 2.0.1 and the configuration-group signature changed in 2.1.0). No settings, data or feature changes. Address overrides also applied on NOTIFY_ORDER_CART_AFTER_ADDRESSES_SET so edited/guest addresses reach shipping/tax quotes on Zen Cart 2.0.x (NOTIFY_ORDER_CART_ADDRESS_OVERRIDES arrived in 2.1.0).

@@ -72,6 +72,21 @@ class ZenxOnePageCheckoutAddressObserver
                 $param4 = $this->billing;
             }
         } elseif ($eventID === 'NOTIFY_ORDER_CART_AFTER_ADDRESSES_SET') {
+            // Zen Cart 2.0.x has no NOTIFY_ORDER_CART_ADDRESS_OVERRIDES
+            // (added in 2.1.0), so apply the edited addresses to the order
+            // object here as well. On 2.1+ they are already applied and
+            // re-applying the same values is a no-op.
+            if (is_object($class)) {
+                if (is_array($this->customer) && $this->customer !== []) {
+                    $class->customer = $this->customer;
+                }
+                if (!$this->virtualCart && is_array($this->delivery) && $this->delivery !== []) {
+                    $class->delivery = $this->delivery;
+                }
+                if (is_array($this->billing) && $this->billing !== []) {
+                    $class->billing = $this->billing;
+                }
+            }
             // $param2 = tax country id, $param3 = tax zone id (by reference).
             // Core cannot derive these from address-book ids while the
             // shopper is editing (guest / unsaved address), so supply the
@@ -1700,7 +1715,7 @@ class ZenxOnePageCheckout
             }
             if (in_array($paymentId, ['zenx_house_credit', 'zenxhousecredit', 'jns_house_credit', 'jnshousecredit'], true)
                 && strpos($moduleTitle, '<img') === false) {
-                $moduleTitle = '<img src="zc_plugins/ZenxOnePageCheckout/v1.0.14/catalog/includes/templates/default/images/house-credit-badge.svg" alt="House Credit"> ' . $moduleTitle;
+                $moduleTitle = '<img src="zc_plugins/ZenxOnePageCheckout/v1.0.15/catalog/includes/templates/default/images/house-credit-badge.svg" alt="House Credit"> ' . $moduleTitle;
             }
             // Logo-only display: when a module title carries a logo
             // image, show just the logo(s) and drop the text beside

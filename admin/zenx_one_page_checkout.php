@@ -272,7 +272,7 @@ html[data-theme="dark"] .zxopc .zxopc-tab.active,body.dark .zxopc .zxopc-tab.act
 <body>
 <?php require DIR_WS_INCLUDES . 'header.php'; ?>
 <div class="container-fluid zxopc" id="zxopcWrap">
-  <h1><?php echo zenx_opc_e(HEADING_TITLE_ZENX_OPC); ?> <span class="zxopc-badge">v1.0.14</span></h1>
+  <h1><?php echo zenx_opc_e(HEADING_TITLE_ZENX_OPC); ?> <span class="zxopc-badge">v1.0.15</span></h1>
   <div class="zxopc-badges">
     <span class="zxopc-badge <?php echo $enabled ? 'on' : 'off'; ?>">One page checkout <?php echo $enabled ? 'ON' : 'off'; ?></span>
     <span class="zxopc-badge <?php echo $allowGuest ? 'on' : 'off'; ?>">Guest checkout <?php echo $allowGuest ? 'ON' : 'off'; ?></span>
